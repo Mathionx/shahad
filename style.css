@@ -1,0 +1,202 @@
+/* ---------- Stage: a 16:9 box that fits any screen ---------- */
+:root {
+  /* width = the screen width, unless the screen is too short for 16:9 */
+  --w: min(100vw, calc(100dvh * 16 / 9));
+  --ink: #1b1630;
+  --gold: #ffcf5a;
+  --night: #120f2b;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100dvh;
+  background: #07060f;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 9 / 16);
+  /* --u = 1% of the stage width. All sizes below use it,
+     so text and bubbles scale together with the stage. */
+  --u: calc(var(--w) / 100);
+  overflow: hidden;
+  background: #000;
+  font-family: "Baloo 2", "Trebuchet MS", sans-serif;
+}
+
+.world, .fx, .ui { position: absolute; inset: 0; }
+.fx, .ui { pointer-events: none; }
+.world { transform-origin: 50% 60%; }
+
+/* ---------- Background and characters ---------- */
+.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* An actor is a zero-width anchor at the character's feet (left / bottom),
+   with a height. The image hangs from it, centered. Three layers:
+   .actor = position + entrance animations
+   .bob   = the gentle breathing loop
+   img    = the picture itself */
+.actor { position: absolute; width: 0; transform-origin: 50% 100%; }
+.bob { position: relative; width: 0; height: 100%; }
+.bob img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  transform: translateX(-50%);
+  display: block;
+}
+
+/* ---------- Speech bubbles ---------- */
+.bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  max-width: 38%;
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.7);
+  background: #fff;
+  color: var(--ink);
+  border: calc(var(--u) * 0.25) solid var(--ink);
+  border-radius: calc(var(--u) * 2);
+  font-weight: 800;
+  font-size: calc(var(--u) * 2.4);
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) #0007;
+}
+.bubble.shout { background: #ffe14d; font-size: calc(var(--u) * 3); }
+
+/* the little tail: a rotated square showing only two of its borders */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--u) * 0.9);
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  background: inherit;
+  border-right: calc(var(--u) * 0.25) solid var(--ink);
+  border-bottom: calc(var(--u) * 0.25) solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Caption bar at the bottom: for the Arabic lines you will type */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 1.4);
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6);
+  background: #000b;
+  color: #fff;
+  border-radius: calc(var(--u) * 1);
+  font-family: "Noto Kufi Arabic", "Baloo 2", sans-serif;
+  font-size: calc(var(--u) * 2.2);
+  text-align: center;
+  direction: rtl;
+}
+
+/* ---------- Emergency alert ---------- */
+.alert {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff5b4d 0 45%, #ffcf5a 46% 62%, #ff5b4d00 70%);
+  box-shadow: 0 0 calc(var(--u) * 4) calc(var(--u) * 1) #ff5b4daa;
+}
+.alert b {
+  color: #fff;
+  font-size: calc(var(--u) * 9);
+  font-weight: 800;
+  text-shadow: 0 0 calc(var(--u) * 1.5) #7a0f0f;
+}
+.fade { position: absolute; inset: 0; background: #000; z-index: 5; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* ---------- Start / end screens ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 40%, #3b2a7a 0%, var(--night) 70%);
+}
+.overlay h1 { font-size: calc(var(--u) * 5.2); font-weight: 800; line-height: 1.05; }
+.overlay p { font-size: calc(var(--u) * 2.2); font-weight: 600; opacity: 0.9; }
+.overlay button {
+  margin-top: calc(var(--u) * 1);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3.6);
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 800 calc(var(--u) * 2.4) "Baloo 2", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 calc(var(--u) * 0.5) 0 #b8892a;
+}
+.overlay button:active { transform: translateY(calc(var(--u) * 0.3)); box-shadow: none; }
+.overlay button:focus-visible { outline: calc(var(--u) * 0.3) solid #fff; outline-offset: calc(var(--u) * 0.3); }
+.hidden { display: none; }
+
+/* ---------- Scene 3-5 extras ---------- */
+.bubble.wide { max-width: 56%; }
+.glow {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd77acc 0, #ffb34766 35%, #0000 70%);
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ffb347, #ff7e5f);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+.overlay.final { background: radial-gradient(circle at 50% 45%, #1a123066 0%, #120f2bcc 90%); }
+.overlay.final p { font-family: "Noto Kufi Arabic", "Baloo 2", sans-serif; font-size: calc(var(--u) * 3.4); }
+
+/* ---------- Rotate-your-phone notice ---------- */
+.rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 8vw;
+  background: #07060f;
+  color: #fff;
+  text-align: center;
+  font: 800 6vw "Baloo 2", sans-serif;
+}
+.rotate span { font-size: 22vw; animation: tilt 1.8s ease-in-out infinite; }
+@keyframes tilt { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { .rotate { display: flex; } }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A tiny anime for Shahad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Kufi+Arabic:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Shown only when the phone is upright -->
+  <div class="rotate"><span>📱</span><p>Please turn your phone sideways</p></div>
+
+  <!-- The stage is a 16:9 box. Everything inside is positioned in % of it,
+       so the scene looks the same on any screen size. -->
+  <div class="stage" id="stage">
+
+    <!-- Layer 1: background + characters (this is the part the camera zooms) -->
+    <div class="world" id="world"></div>
+
+    <!-- Layer 2: effects (emergency alert, white flash) -->
+    <div class="fx" id="fx"></div>
+
+    <!-- Layer 3: speech bubbles and the caption bar -->
+    <div class="ui" id="ui"></div>
+    <div class="caption" id="caption" hidden></div>
+
+    <!-- Start screen: browsers only allow sound after a tap, so we need this -->
+    <div class="overlay" id="start">
+      <h1>A tiny anime for Shahad</h1>
+      <p>Kai, Mira and Pip have something to tell you.</p>
+      <button id="startBtn">Tap to start</button>
+    </div>
+
+    <!-- End screen (for testing; later replaced by the birthday finale) -->
+    <div class="overlay final hidden" id="end">
+      <h1>HAPPY BIRTHDAY, SHAHAD!</h1>
+      <p lang="ar" dir="rtl">عيد ميلاد سعيد يا شهد ❤️</p>
+      <button id="replayBtn">Replay</button>
+    </div>
+  </div>
+
+  <!-- Put your music file here: audio/music.mp3 (the page works without it) -->
+  <audio id="music" src="audio/music.mp3" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
